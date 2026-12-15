@@ -50,6 +50,11 @@ Class: [e.g., Class 01]
 * [06. UI & UX Design using AI](./Season_02/06_UI_&_UX_Design_using_AI.md)
 * [07. Building the Scaffold using AI](./Season_02/07_Building_the_Scaffold_using_AI.md)
 
+### Season 04
+
+* [01. Introduction to RAG](./Season_04/01_Introduction_to_RAG.md)
+* [02. The RAG Architecture](./Season_04/02_The_RAG_Architecture.md)
+
 ---
 
 # Season 01
@@ -414,6 +419,59 @@ Class: [e.g., Class 01]
   * **Monorepo Folder Layout**: Clean separation across `frontend/` (Next.js), `backend/` (FastAPI/Node), `docs/`, and container orchestration (`docker-compose.yml`).
   * **The Maker-Checker Pattern**: The AI acts as the code generator ("Maker"), while the human engineer reviews, audits, and approves ("Checker").
   * **Localhost Verification & Git**: Booting the skeleton on `localhost:3000`, validating initial routes, and establishing version-controlled repository baselines.
+
+---
+
+# Season 04
+
+## 01. Introduction to RAG
+
+🔗 **Full Lesson:** [01_Introduction_to_RAG.md](./Season_04/01_Introduction_to_RAG.md)
+
+* **What**: **Retrieval-Augmented Generation (RAG)** is a pattern that fetches relevant facts from external sources (documents, databases) at query time, attaches them to the prompt (augmentation), and lets an LLM generate a grounded answer.
+* **Why It Exists**: Base LLMs only know their static training data, so they cannot answer questions about private/recent data (like Amazon orders or NamasteDev timestamps) and suffer from knowledge cutoffs, hallucinations, context window limits, and high cost at scale.
+* **Key Concepts**:
+  * **3-Step RAG Pipeline**: `Prompt` $\rightarrow$ `Search & Retrieve` from large data sources $\rightarrow$ `Augment` prompt with retrieved context $\rightarrow$ `Generate` grounded response.
+  * **Grounding in AI**: Anchoring model outputs to verifiable retrieved source material to reduce hallucinations, improve accuracy, verify sources, and build trust.
+  * **RAG vs. Fine-Tuning**: RAG provides **extra knowledge** with document-level permissions (*open-book exam*); Fine-Tuning changes **model weights & behavior** (*studying for the exam*, e.g., NamasteDev Resume Reviewer).
+  * **RAG vs. Long-Context Prompting**: Long-Context works for 1–2 documents (summarizing a PDF, comparing 2 insurance policies); RAG is required for large collections (1,000+ documents) and can be combined with Long-Context.
+
+### RAG vs. Fine-Tuning vs. Long-Context Quick Matrix
+
+| Approach | Core Mechanism | Best Use Case | Access Control / Scale |
+| :--- | :--- | :--- | :--- |
+| **RAG** | Retrieves relevant chunks at query time & augments prompt | Private, fresh, or large knowledge bases (1,000+ docs) | Supports document-level permissions; scales well |
+| **Fine-Tuning** | Retrains model weights on specialized examples | Changing model behavior, tone, or output format | Not suited for document-level permissions; requires training |
+| **Long-Context Prompting** | Places entire inputs directly in the context window | Summarizing 1 PDF or comparing 2 policies | Limited by context window size & cost at huge scale |
+
+> [!IMPORTANT]
+> RAG significantly **reduces** hallucinations by grounding responses in retrieved evidence, **but it does not eliminate hallucinations completely**.
+
+---
+
+## 02. The RAG Architecture
+
+🔗 **Full Lesson:** [02_The_RAG_Architecture.md](./Season_04/02_The_RAG_Architecture.md)
+
+* **What**: The end-to-end two-phase RAG pipeline consisting of an offline **Indexing Phase** (ingest $\rightarrow$ extract $\rightarrow$ chunk $\rightarrow$ embed $\rightarrow$ store in Vector DB) and a live **Querying Phase** (query embedding $\rightarrow$ similarity search $\rightarrow$ retrieved chunks $\rightarrow$ LLM generation).
+* **Why It Exists**: Makes massive documents—such as a 750+ page textbook (~3.75 lakh words)—searchable by meaning in real time without exceeding LLM context limits.
+* **Key Concepts**:
+  * **Indexing Phase (Offline)**: Loads, cleans, chunks, embeds, and stores source documents (PDF, video, audio converted to text first) into a Vector Database before any user asks a question.
+  * **Chunking**: Splitting large documents into smaller, self-contained pieces so retrieval stays exact and fits the model's context window.
+  * **Embedding Models vs. LLMs**: Embedding models convert text/media into numerical vectors (`[0.244, -0.81, ..., 0.013]`) representing meaning; LLMs generate text answers from retrieved context.
+  * **Vector Database**: Purpose-built database optimized for fast, efficient similarity searches over vector embeddings.
+  * **Querying Phase (Live Runtime)**: Embeds the user's question into a **Query Embedding**, runs **Similarity Search** in the Vector DB, fetches **Retrieved Chunks**, and passes them to the LLM.
+  * **Semantic Search & Cosine Similarity**: Finds matches by meaning and intent rather than exact keywords (e.g., *"Can I get my money back?"* $\rightarrow$ Refund Policy) using vector angle proximity ($\frac{\vec{A} \cdot \vec{B}}{\|\vec{A}\| \|\vec{B}\|}$).
+
+### Two-Phase Architecture Quick Matrix
+
+| Phase | Timing | Key Steps | Output |
+| :--- | :--- | :--- | :--- |
+| **Indexing Phase** | Offline (ahead of time) | Ingestion $\rightarrow$ Text Extraction $\rightarrow$ Chunking $\rightarrow$ Embedding $\rightarrow$ Vector DB | Searchable vector index |
+| **Querying Phase** | Live / Runtime | Query $\rightarrow$ Query Embedding $\rightarrow$ Similarity Search $\rightarrow$ Retrieved Chunks $\rightarrow$ LLM | Grounded response |
+
+> [!TIP]
+> **Semantic Search Power:** Because similarity search compares vector embeddings rather than exact keywords, queries like *"Is there a holiday on Diwali?"* or *"Can I get my money back?"* still match the **Holiday Policy** and **Refund Policy** reliably.
 
 ---
 

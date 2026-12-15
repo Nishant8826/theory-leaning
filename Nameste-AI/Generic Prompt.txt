@@ -1,11 +1,23 @@
-Season: 01
-Class: 08
-File Name : Can AI really think?
+Season: 04
+Class: 02
+File Name: The RAG Architecture
 
 Here are my raw notes from today's class:
 
 --- RAW NOTES START ---
 
-
+1. The RAG Architecture
+2. Indexing Phase
+3. Document Ingestion and Text Extraction
+4. Chunking
+5. Embedding Models and Vector Embeddings
+6. Vector Database
+7. Querying Phase
+8. Query Embedding
+9. Similarity Search
+10. Retrieved Documents / Retrieved Chunks
+11. RAG Pipeline (Indexing Phase + Query Phase)
+12. Semantic Search
+13. Cosine Similarity
 
 --- RAW NOTES END ---
